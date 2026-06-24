@@ -74,17 +74,18 @@ platforms:
   npu:
     stages:
       - stage_id: 0
-        gpu_memory_utilization: 0.6
+        gpu_memory_utilization: 0.8
+        enable_prefix_caching: false
         tensor_parallel_size: 2
         max_num_batched_tokens: 8192
-        devices: "0,1"
+        devices: "14,15"
       - stage_id: 1
         gpu_memory_utilization: 0.6
         max_num_batched_tokens: 8192
-        devices: "2"
+        devices: "13"
       - stage_id: 2
         gpu_memory_utilization: 0.3
-        devices: "2"
+        devices: "13"
 
   # Code2Wav decode uses UpSample1d, which calls F.conv_transpose1d.
   # On ROCm this routes through MIOpen and is not capture-safe during
