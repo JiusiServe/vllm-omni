@@ -906,6 +906,19 @@ async def async_request_openai_chat_omni_completions(
                         else:
                             output.audio_rtf = 0
                             logger.warning("Audio duration is zero")
+                        if response_format == "wav" and wav_pcm_buffer and wav_audio_params is not None:
+                            output_dir = os.path.join(os.environ.get("BENCHMARK_DIR", "tests"), "audio_outputs")
+                            os.makedirs(output_dir, exist_ok=True)
+                            output_path = os.path.abspath(
+                                os.path.join(output_dir, f"openai_chat_omni_{os.getpid()}_{time.time_ns()}.wav")
+                            )
+                            channels, sample_width, frame_rate = wav_audio_params
+                            with wave.open(output_path, "wb") as wav_writer:
+                                wav_writer.setnchannels(channels)
+                                wav_writer.setsampwidth(sample_width)
+                                wav_writer.setframerate(frame_rate)
+                                wav_writer.writeframes(bytes(wav_pcm_buffer))
+                            logger.info("Saved benchmark audio output: %s", output_path)
                         if _seed_tts_capture_pcm_for_wer() and getattr(request_func_input, "seed_tts_row", False):
                             try:
                                 if response_format == "wav" and wav_pcm_buffer and wav_audio_params is not None:
